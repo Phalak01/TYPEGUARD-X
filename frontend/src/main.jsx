@@ -18,21 +18,70 @@ async function api(path, options = {}) {
 }
 
 function Shell({ page, setPage, children }) {
+  const isLoggedIn = localStorage.getItem("typeguard_user");
+
+  useEffect(() => {
+    if (
+      (page === "dashboard" || page === "threats") &&
+      !isLoggedIn
+    ) {
+      setPage("login");
+    }
+  }, [page, isLoggedIn, setPage]);
+
   const nav = [
     ["home", "Home", Shield],
     ["signup", "Enroll", UserPlus],
     ["login", "Login", KeyRound],
-    ["dashboard", "Dashboard", BarChart3],
-    ["threats", "Threat Center", AlertTriangle],
+
+    ...(isLoggedIn
+      ? [
+          ["dashboard", "Dashboard", BarChart3],
+          ["threats", "Threat Center", AlertTriangle],
+        ]
+      : []),
   ];
-  return <div className="app-shell">
-    <div className="bg-orb orb-a" /><div className="bg-orb orb-b" />
-    <header className="topbar">
-      <button className="brand" onClick={() => setPage("home")}><Fingerprint size={30}/><span>TYPEGUARD X</span></button>
-      <nav>{nav.map(([id,label,Icon]) => <button key={id} onClick={() => setPage(id)} className={page===id?"active":""}><Icon size={16}/>{label}</button>)}</nav>
-    </header>
-    <main>{children}</main>
-  </div>
+
+  return (
+    <div className="app-shell">
+      <div className="bg-orb orb-a" />
+      <div className="bg-orb orb-b" />
+
+      <header className="topbar">
+        <button className="brand" onClick={() => setPage("home")}>
+          <Fingerprint size={30} />
+          <span>TYPEGUARD X</span>
+        </button>
+
+        <nav>
+          {nav.map(([id, label, Icon]) => (
+            <button
+              key={id}
+              onClick={() => setPage(id)}
+              className={page === id ? "active" : ""}
+            >
+              <Icon size={16} />
+              {label}
+            </button>
+          ))}
+        </nav>
+
+        {isLoggedIn && (
+          <button
+            className="btn secondary"
+            onClick={() => {
+              localStorage.removeItem("typeguard_user");
+              setPage("login");
+            }}
+          >
+            Logout
+          </button>
+        )}
+      </header>
+
+      <main>{children}</main>
+    </div>
+  );
 }
 
 function GlassCard({ children, className = "" }) { return <section className={`glass ${className}`}>{children}</section>; }
@@ -124,7 +173,20 @@ function Login({ setPage }) {
     e.preventDefault(); setResult({message:"Running behavioral analysis..."});
     try {
       const res = await api("/api/login", {method:"POST", body: JSON.stringify({...form, typed_text: cap.typedText, start_time: cap.metrics.start_time, end_time: cap.metrics.end_time})});
-      setResult(res); if(res.success) setTimeout(()=>setPage("dashboard"), 800);
+      setResult(res);
+
+if (res.success) {
+  localStorage.setItem(
+    "typeguard_user",
+    JSON.stringify({
+      username: form.username,
+      score: res.score,
+      status: res.status,
+    })
+  );
+
+  setTimeout(() => setPage("dashboard"), 800);
+}
     } catch(err){ setResult({success:false, risk_level:"HIGH", score:0, message:err.message}); }
   }
   return <section className="auth-layout"><div><p className="eyebrow">Secure Access</p><h1>Authenticate with your typing rhythm.</h1><p>Password + behavioral biometrics create a stronger login signal.</p></div>

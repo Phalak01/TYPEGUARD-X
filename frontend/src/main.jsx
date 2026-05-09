@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { createRoot } from "react-dom/client";
-import { Activity, AlertTriangle, BarChart3, Fingerprint, KeyRound, Lock, Radar, Shield, UserPlus, Zap } from "lucide-react";
+import { AlertTriangle, BarChart3, Fingerprint, KeyRound, Radar, Shield, UserPlus, Zap } from "lucide-react";
 import { Area, AreaChart, CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import "./style.css";
 
